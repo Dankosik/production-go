@@ -1,0 +1,42 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "production-go",
+  "version": "0.1.0",
+  "description": "Go engineering skills for package design, implementation, concurrency, HTTP, PostgreSQL, testing, diagnostics and independent review.",
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/Dankosik/production-go",
+  "repository": "https://github.com/Dankosik/production-go",
+  "author": {
+    "name": "Production Go contributors"
+  },
+  "keywords": [
+    "go",
+    "golang",
+    "postgresql",
+    "engineering",
+    "code-review",
+    "testing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Production Go",
+        "shortDescription": "Go engineering and review",
+        "longDescription": "Eleven skills for production Go. Follow a change from the caller contract to an independent verdict. Decide what survives an error, who owns shared data and how to prove work has stopped.",
+        "developerName": "Production Go contributors",
+        "websiteURL": "https://github.com/Dankosik/production-go",
+        "supportURL": "https://github.com/Dankosik/production-go/issues",
+        "privacyPolicyURL": "https://github.com/Dankosik/production-go/blob/main/PRIVACY.md",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "Implement a Go change and verify the caller contract.",
+          "Review this Go package for partial progress and ownership.",
+          "Explain why this worker keeps running after cancellation."
+        ],
+        "brandColor": "#087D94",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

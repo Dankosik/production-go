@@ -1,0 +1,19 @@
+{
+  "name": "production-go",
+  "version": "0.1.0",
+  "description": "Go engineering skills for package design, implementation, concurrency, HTTP, PostgreSQL, testing, diagnostics and independent review.",
+  "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/Dankosik/production-go",
+  "repository": "https://github.com/Dankosik/production-go",
+  "author": {
+    "name": "Production Go contributors"
+  },
+  "keywords": [
+    "go",
+    "golang",
+    "postgresql",
+    "engineering",
+    "code-review",
+    "testing"
+  ]
+}

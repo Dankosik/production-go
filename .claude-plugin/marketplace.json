@@ -1,0 +1,14 @@
+{
+  "name": "production-go",
+  "owner": {
+    "name": "Production Go contributors"
+  },
+  "description": "Go engineering skills for package design, implementation, concurrency, HTTP, PostgreSQL, testing, diagnostics and independent review.",
+  "plugins": [
+    {
+      "name": "production-go",
+      "source": "./",
+      "description": "Go engineering skills for package design, implementation, concurrency, HTTP, PostgreSQL, testing, diagnostics and independent review."
+    }
+  ]
+}

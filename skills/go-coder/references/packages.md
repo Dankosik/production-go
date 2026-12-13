@@ -1,0 +1,45 @@
+# What does the caller type?
+
+Read the import and one real use. `quota.Parse(s)` already names the subject. `time.ParseDuration(s)` needs the second word because time parses other things too. A package that keeps forcing clients to write aliases or remember unrelated setup steps may have the wrong boundary. Keep a cohesive small package together. Files can separate concerns without adding an import path.
+
+## Which side needs a method?
+
+A formatter that calls only Write can accept io.Writer. If it needs flushing too, decide who owns the buffer. Adding Flush to a shared interface forces every implementation to answer a question that might belong to one caller. For a single operation a function value often suffices.
+
+Keep a concrete return when the caller needs the concrete behavior. Define a small interface where a real consumer needs substitution. Preserve shared contracts such as io.Reader and existing published returns. Check pointer and value method sets, promoted methods and typed nil. Returning a nil `*Failure` in an error interface still gives the caller a non-nil error. Return nil explicitly on success.
+
+Two readers can each have a short loop and disagree on the meaning of a blank line. Keep the loops. If both implement the same admission rule, share that rule. A type parameter earns its place when the algorithm is the same and the type relationship matters.
+
+```go
+package batch
+
+import "fmt"
+
+func last[T any](items []T) (T, bool) {
+	if len(items) == 0 {
+		var zero T
+		return zero, false
+	}
+	return items[len(items)-1], true
+}
+
+func Example() {
+	n, found := last([]int{5, 0})
+	fmt.Println(n, found)
+	word, found := last([]string{})
+	fmt.Printf("%q %t\n", word, found)
+	// Output:
+	// 0 true
+	// "" false
+}
+```
+
+Here the caller keeps the element type and can distinguish a present zero. At one call site with an obvious length check, leave the check there. If only methods matter, an ordinary interface already expresses the requirement.
+
+## What must survive the next release?
+
+Read `go doc` as a client. Give the package a concise purpose. Start exported declarations' doc comments with their names. Explain meaningful zero values, mutability, invalidation, concurrency, failure progress and required cleanup where the signature leaves a choice. Document units and defaults of exported fields. Preserve directives and explain a local ordering constraint where the next edit could break it. Delete narration that merely translates statements into English.
+
+Check interface implementers, function values, unkeyed literals, comparability as a map key, nil versus empty wire output and previously matchable errors. Preserve import paths and behavior within the promised compatibility window.
+
+[Package names](https://go.dev/blog/package-names) · [Interfaces](https://go.dev/wiki/CodeReviewComments#interfaces) · [Type parameters](https://go.dev/blog/when-generics) · [Doc comments](https://go.dev/doc/comment) · [Compatibility](https://go.dev/blog/module-compatibility)

@@ -1,0 +1,20 @@
+{
+  "name": "production-go",
+  "interface": {
+    "displayName": "Production Go"
+  },
+  "plugins": [
+    {
+      "name": "production-go",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
