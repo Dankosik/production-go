@@ -13,7 +13,7 @@ An import may save a hundred lines and still make every caller remember to check
 
 **Locality.** Trace a rule through constructors, decode, restore, replay and sibling commands. When a second path needs the same rule, converge on one owner. Use a positive admission rule and carry the checked value through the effect. Two loops that look alike can represent independent policies. Share the decision that would otherwise have to change twice.
 
-**Deletion Test.** Inline the proposed layer in a real caller. What knowledge spreads? A concrete adapter can earn its place with one production dependency if it keeps driver semantics in one place. Delete forwarding layers and mock-only interfaces that hide no decision. Keep published contracts stable. Remove superseded code, options, docs and callers together.
+**Deletion Test.** Inline the proposed layer in a real caller. Which decisions would every caller need to reconstruct? A helper can hide the order of cleanup once its result tells the caller what is still theirs to release. A concrete adapter can earn its place with one production dependency if it keeps driver semantics in one place. Delete forwarding layers and mock-only interfaces that hide no decision. Keep published contracts stable. Remove superseded code, options, docs and callers together.
 
 **Design It Twice.** For a schema, public contract, recovery protocol or durable package boundary, compare materially different designs against the same failure. Use independent read-only design passes for large choices. Which gives more capability per obligation, concentrates future edits and leaves a recoverable state after cancellation? Keep the cheaper design when the answers agree.
 
