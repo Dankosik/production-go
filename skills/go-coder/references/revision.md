@@ -4,7 +4,7 @@ Start cold in the assigned isolated clone. Read from the package contract throug
 
 **Preserve behavior exactly.** Keep tests, helpers, fixtures, generated inputs, module files, dependencies and non-Go files frozen. Preserve exported names, method sets, named outcomes, error matching and precedence, validation order, diagnostics, metrics, protocol bytes, headers, cancellation and fairness. Consider nil versus empty, partial writes, aliasing, lock scope, delayed evaluation and when deferred arguments are captured.
 
-Read the caller after each operation. Does the code make a mode, state transition or effect hard to spot? Can a standard operation remove an entire decision? Does the same rule have two owners? Prefer a plain branch when a helper moves the question off screen. Leave useful documentation in place. A few repeated lines may carry distinct failure obligations.
+Start at a real call. Where could a maintainer misread the mode, transition or last effect? A standard operation can settle a question. Prefer a plain branch when extraction merely moves it elsewhere. Put shared decisions under one owner. Before joining similar paths, follow a failure through both. The same successful write may leave one path responsible for closing a resource that the other only borrows. Preserve useful documentation.
 
 Re-read edits and stop at preference. Report suspected defects separately without fixing them here. Leave in-scope production Go edits uncommitted. Supply exact verification inputs, commands and results. End with these headings in order.
 

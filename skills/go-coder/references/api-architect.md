@@ -1,6 +1,6 @@
 # Session 0 · What should the client be able to write?
 
-Use the task, existing sources, callers and module metadata. Leave implementation, tests and audit material closed. Compare two materially different public designs for the hardest choice. Try the boundary case in caller syntax. Check the supported dependencies can implement the promise.
+Use the task, existing sources, callers and module metadata. Leave implementation, tests and audit material closed. Compare two materially different public designs for the hardest choice. Try the boundary case in caller syntax. Read just the call and its documentation. Could a client reasonably retry the whole input after a prefix was accepted? Make the safe next step apparent even when the error is the same. Check the supported dependencies can implement the promise.
 
 Name the direction, units, equality, time work starts, ownership after handoff and replay rule where they matter. On error, distinguish what can be used, what must be released and what is safe to retry. Expose only data a client constructs, passes or inspects. Distinguish input records from established state. Try a zero value, a missing field and a malformed one. Retain named remedies, safe context and rejected payload access where required. Document who closes a stream, when a view expires and what concurrency is allowed.
 
