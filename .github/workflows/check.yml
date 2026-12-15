@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: python3 scripts/check-skill.py
       - run: python3 scripts/check-leaks.py --skip-gitleaks
       - uses: gitleaks/gitleaks-action@v2
