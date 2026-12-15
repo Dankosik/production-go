@@ -13,7 +13,7 @@ Can the caller use the result on error? Has anything been sent? May the next cal
 
 ## Before editing
 
-Follow the project's engineering and validation policy. For a new mechanism or boundary use [Go engineering craft](../go-engineering-craft/SKILL.md). Check [resolved dependencies](../go-dependencies/SKILL.md) before writing a utility. Open the material that changes this decision.
+Follow the project's engineering and validation policy. For a new mechanism or boundary use [Go engineering craft](../go-engineering-craft/SKILL.md). Check [resolved dependencies](../go-dependencies/SKILL.md) before writing a utility. Open the matching rules. Follow their runnable examples only for the specific failure or API you need to check.
 
 | When deciding | Read |
 | --- | --- |

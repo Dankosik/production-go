@@ -2,43 +2,9 @@
 
 The call to Scan sets the deadline for using the previous token. Passing a slice as an argument to a goroutine copies the slice header. Even an unbuffered send can complete before the receiver finishes reading the array.
 
-Here one client consumes the token immediately. The other queues it for a later reader. The small scanner buffer makes reuse easy to exercise.
+[Scanner bytes across a handoff](lifetime-example.md)
 
-```go
-package lines
-
-import (
-	"bufio"
-	"bytes"
-	"fmt"
-	"strings"
-)
-
-func Example() {
-	s := bufio.NewScanner(strings.NewReader("red\nink\n"))
-	s.Buffer(make([]byte, 4), 16)
-	queue := make(chan []byte, 2)
-	for s.Scan() {
-		fmt.Println(len(s.Bytes()))
-		queue <- bytes.Clone(s.Bytes())
-	}
-	close(queue)
-	if err := s.Err(); err != nil {
-		fmt.Println(err)
-		return
-	}
-	for line := range queue {
-		fmt.Println(string(line))
-	}
-	// Output:
-	// 3
-	// 3
-	// red
-	// ink
-}
-```
-
-The queue holds exactly the two records in this fixture. A live producer needs a draining consumer and an exit if that consumer leaves. Clone **before** handing off. Use Text if the consumer wants a string. If the reader finishes before the next Scan by contract, keep Bytes without a copy. Verify retained contents after advancing. A race-free run can still return the wrong line.
+A live producer needs a draining consumer and an exit if that consumer leaves. Clone **before** handing off. Use Text if the consumer wants a string. If the reader finishes before the next Scan by contract, keep Bytes without a copy. Verify retained contents after advancing. A race-free run can still return the wrong line.
 
 ## What else shares the storage?
 
