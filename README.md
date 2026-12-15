@@ -43,7 +43,7 @@ To update or remove it, review the installed directories against this release. R
 
 Ask the host to “Fix a typo in this Go package's private comment”, “Let callers see how many records were accepted before the writer failed” or “Find out why this importer returns duplicate lines”. For explicit invocation, name go-coder for changes, go-debugging for diagnosis or go-review for an independent verdict.
 
-The [coordinator workflow](skills/go-coder/references/pipeline.md) owns routing, phase boundaries and completion. A full delivery needs native fresh contexts, concurrent agents, isolated Git clones, immutable revisions, the project's validation environment and diff mutation tooling. Make those available under the host's permissions. An unavailable phase stays pending. A standalone craft or diagnostic consultation can still proceed.
+The [coordinator workflow](skills/go-coder/references/pipeline.md) owns routing, phase boundaries and completion. It links the [full delivery stages](skills/go-coder/references/delivery.md) separately, so a mechanical change can stop after its two audit steps and completion. Go examples remain runnable from the relevant rule. A full delivery needs native fresh contexts, concurrent agents, isolated Git clones, immutable revisions, the project's validation environment and diff mutation tooling. Make those available under the host's permissions. An unavailable phase stays pending. A standalone craft or diagnostic consultation can still proceed.
 
 | Skill | Decision |
 | --- | --- |

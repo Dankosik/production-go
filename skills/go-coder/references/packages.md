@@ -10,31 +10,9 @@ Keep a concrete return when the caller needs the concrete behavior. Define a sma
 
 Two readers can each have a short loop and disagree on the meaning of a blank line. Keep the loops. If both implement the same admission rule, share that rule. A type parameter earns its place when the algorithm is the same and the type relationship matters.
 
-```go
-package batch
+[Preserving a type and a present zero](packages-example.md)
 
-import "fmt"
-
-func last[T any](items []T) (T, bool) {
-	if len(items) == 0 {
-		var zero T
-		return zero, false
-	}
-	return items[len(items)-1], true
-}
-
-func Example() {
-	n, found := last([]int{5, 0})
-	fmt.Println(n, found)
-	word, found := last([]string{})
-	fmt.Printf("%q %t\n", word, found)
-	// Output:
-	// 0 true
-	// "" false
-}
-```
-
-Here the caller keeps the element type and can distinguish a present zero. At one call site with an obvious length check, leave the check there. If only methods matter, an ordinary interface already expresses the requirement.
+At one call site with an obvious length check, leave the check there. If only methods matter, an ordinary interface already expresses the requirement.
 
 ## What must survive the next release?
 
