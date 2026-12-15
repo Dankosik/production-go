@@ -17,10 +17,10 @@ Follow the project's engineering and validation policy. For a new mechanism or b
 
 | When deciding | Read |
 | --- | --- |
-| Where an operation belongs, which name a client types, who needs an interface or type parameter | [Package and caller](references/packages.md) |
+| Where an operation belongs, how a call reads, what a wrapper exposes, who needs an interface or type parameter | [Package and caller](references/packages.md) |
 | Which states can be built, including zero, missing fields and decoded input | [Representing a rule](references/values.md) |
 | What has succeeded, which error wins and what callers can match | [Progress and errors](references/errors.md) |
-| Whether bytes may escape, which owner closes or flushes | [Data lifetime](references/lifetime.md) |
+| Whether bytes may escape, who closes or flushes, when cleanup is owed even on error | [Data lifetime](references/lifetime.md) |
 | Who can still send, commit or release capacity after cancellation | [Concurrency](../go-concurrency/SKILL.md) |
 | A request, durable change or trust decision | [HTTP](../go-http-api/SKILL.md) · [PostgreSQL](../go-postgres/SKILL.md) · [Security](../go-security/SKILL.md) |
 | How to disprove a promise, explain a failure or measure a cost | [Testing](../go-testing/SKILL.md) · [Debugging](../go-debugging/SKILL.md) · [Performance](../go-performance/SKILL.md) |

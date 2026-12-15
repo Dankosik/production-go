@@ -12,7 +12,7 @@ A Reader may deliver bytes with an error. Dropping the prefix can lose a record.
 
 [Reading bytes with an error](errors-example-2.md)
 
-Use io.Copy when its failure order fits. Its generic path writes returned data first. If both read and write fail, the write failure explains where progress stopped. WriterTo and ReaderFrom can take over. ReadFull drops a simultaneous error once the requested count is satisfied. Keep literal io.EOF where a streaming API requires it.
+Use io.Copy when its failure order fits. Its generic path writes returned data first. If both read and write fail, the write failure explains where progress stopped. [WriterTo and ReaderFrom can take over](copy-paths-example.md). ReadFull drops a simultaneous error once the requested count is satisfied. Keep literal io.EOF where a streaming API requires it.
 
 ## Can the client resume at n?
 
