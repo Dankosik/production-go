@@ -43,7 +43,7 @@ To update or remove it, review the installed directories against this release. R
 
 Ask the host to “Fix a typo in this Go package's private comment”, “Let callers see how many records were accepted before the writer failed” or “Find out why this importer returns duplicate lines”. For explicit invocation, name go-coder for changes, go-debugging for diagnosis or go-review for an independent verdict.
 
-The [coordinator workflow](skills/go-coder/references/pipeline.md) owns routing, phase boundaries and completion. It links the [full delivery stages](skills/go-coder/references/delivery.md) separately, so a mechanical change can stop after its two audit steps and completion. Go examples remain runnable from the relevant rule. A full delivery needs native fresh contexts, concurrent agents, isolated Git clones, immutable revisions, the project's validation environment and diff mutation tooling. Make those available under the host's permissions. An unavailable phase stays pending. A standalone craft or diagnostic consultation can still proceed.
+The [change workflow](skills/go-coder/references/pipeline.md) scales process to risk: small mechanical edits stay direct, standard substantive changes run in a single workspace with falsifiable tests and in-session audit, and [multi-branch delivery](skills/go-coder/references/delivery.md) is reserved for high-stakes irreversible seams with genuine architectural trade-offs or explicit multi-branch requests. Go examples remain runnable from the relevant rule. Multi-branch delivery requires native fresh contexts, concurrent agents, isolated Git clones, immutable revisions, the project's validation environment and diff mutation tooling; an unavailable phase stays pending. A standalone craft, review or diagnostic consultation can always proceed.
 
 | Skill | Decision |
 | --- | --- |
@@ -61,7 +61,7 @@ The [coordinator workflow](skills/go-coder/references/pipeline.md) owns routing,
 
 ## Verify this distribution
 
-Run from this directory with Python 3.10+ (standard library), Go 1.25.0 or 1.27.4 on PATH and a race-capable host with cgo. The examples declare go 1.25.0. This is the examples' baseline. Apply each project's own supported versions to product work.
+Run from this directory with Python 3.10+ (standard library), Go 1.25+ on PATH (CI tests 1.25.0 and 1.27.4) and a race-capable host with cgo. The examples declare go 1.25.0 as their baseline. Apply each project's own supported versions to product work.
 
 ```sh
 python3 scripts/check-skill.py

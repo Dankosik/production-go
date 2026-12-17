@@ -4,11 +4,11 @@ A [select](https://go.dev/ref/spec#Select_statements) evaluates send values befo
 
 If one last handoff is allowed, select between sending a prepared value and cancellation. Return the unsent value on refusal. Once sent, wait for an acknowledgment if processing matters. A canceled wait says nothing about the receiver's effect. If closure forbids any later admission, serialize seal and claim in the same owner. Check shutdown, epoch, capacity and deadline at that decision. Never hold the state lock across a blocking send.
 
-## Which generation is being retired?
+## Generation tokens, ABA & barriers
 
-Install cleanup as part of publishing a claim. A departing follower should relinquish only its own wait. On leader failure remove only the matching generation. Publish a terminal state or arrange a retry for everyone already waiting. Decide a result under the lock, then notify through the captured channel after unlocking when safe. A lock-protected predicate with Cond.Wait needs a loop. Test a replacement owner arriving before late cleanup.
+Install cleanup as part of publishing a claim. A departing follower should relinquish only its own wait. On leader failure remove only the matching **generation token (epoch)** to prevent ABA deletion of a replacement owner. Publish a terminal state or arrange a retry for everyone already waiting. Decide a result under the lock, then notify through the captured channel after unlocking when safe. A lock-protected predicate with `Cond.Wait` needs a loop. Test a replacement owner arriving before late cleanup.
 
-Give a barrier a fixed target so later arrivals cannot move it. Bound drains of ready events. Retain the original deadline across retries and reset idle time only on qualifying progress. Check duration arithmetic and the equality case. A ticker may drop ticks.
+Snapshot a barrier's participant set so later arrivals cannot livelock it. Bound drains of ready events. Retain the original deadline across retries and reset idle time only on qualifying progress. Check duration arithmetic and the equality case. A ticker may drop ticks.
 
 ## Did the sender actually leave?
 

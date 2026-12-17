@@ -1,14 +1,14 @@
-# What does the caller type?
+# Packages, interfaces & wrappers
 
-Read the import and one real use. `quota.Parse(s)` already names the subject. `time.ParseDuration(s)` needs the second word because time parses other things too. A package that keeps forcing clients to write aliases or remember unrelated setup steps may have the wrong boundary. Keep a cohesive small package together. Files can separate concerns without adding an import path.
+What does the caller type? Read the import and one real use. `quota.Parse(s)` already names the subject. `time.ParseDuration(s)` needs the second word because time parses other things too. A package that keeps forcing clients to write aliases or remember unrelated setup steps may have the wrong boundary. Keep a cohesive small package together. Files can separate concerns without adding an import path.
 
-## Which side needs a method?
+## Interfaces, wrappers & method promotion
 
-A formatter that calls only Write can accept io.Writer. If it needs flushing too, decide who owns the buffer. Adding Flush to a shared interface forces every implementation to answer a question that might belong to one caller. For a single operation a function value often suffices.
+A formatter that calls only Write can accept `io.Writer`. If it needs flushing too, decide who owns the buffer. Adding `Flush` to a shared interface forces every implementation to answer a question that might belong to one caller. For a single operation a function value often suffices.
 
-Keep a concrete return when the caller needs the concrete behavior. Define a small interface where a real consumer needs substitution. Preserve shared contracts such as io.Reader and existing published returns. Check pointer and value method sets and typed nil. Returning a nil `*Failure` in an error interface still gives the caller a non-nil error. Return nil explicitly on success.
+**Accept interfaces, return structs** when the caller needs concrete behavior, and define a small interface where a real consumer needs substitution. Preserve shared contracts such as `io.Reader` and existing published returns. Check pointer and value method sets and the **typed-nil interface** trap: returning a nil `*Failure` in an `error` interface gives the caller a non-nil `error`; return `nil` explicitly on success.
 
-For a wrapper, follow the consumer's call. Which receiver runs a promoted method? [A promoted WriteTo can let io.Copy bypass the wrapper's Read](wrapper-example.md). Preserve an optional method when it still honors the wrapper's promise. If clients already rely on it, uphold the same policy through that method too.
+For a wrapper, follow the consumer's call. **Struct embedding promotes optional interfaces** (`io.WriterTo`, `io.ReaderFrom`): [a promoted WriteTo can let io.Copy bypass the wrapper's Read](wrapper-example.md). Preserve an optional method when it still honors the wrapper's promise. If clients already rely on it, uphold the same policy through that method too.
 
 Two readers can each have a short loop and disagree on the meaning of a blank line. Keep the loops. If both implement the same admission rule, share that rule. A type parameter earns its place when the algorithm is the same and the type relationship matters.
 

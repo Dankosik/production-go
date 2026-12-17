@@ -5,9 +5,9 @@ description: >-
 license: MIT OR Apache-2.0
 ---
 
-# What will a second caller have to know?
+# Deep modules & caller obligations
 
-An import may save a hundred lines and still make every caller remember to check a lease, write a record and invalidate a cache in that order. Put that sequence with the state it protects. A deep module gives the caller a small decision and owns the hard consequences.
+What will a second caller have to know? An import may save a hundred lines and still make every caller remember to check a lease, write a record and invalidate a cache in that order. Put that sequence with the state it protects. A deep module gives the caller a small decision and owns the hard consequences.
 
 **Native-First.** Find the operation in the standard library, platform, database, [resolved modules](../go-dependencies/SKILL.md) or current package. Read a caller, including its error path. If an existing operation makes the right promise, use it. For new work, check how a mature implementation deals with the failure you care about. Keep domain policy local.
 

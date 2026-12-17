@@ -5,11 +5,11 @@ description: >-
 license: MIT OR Apache-2.0
 ---
 
-# Which code does this build use?
+# Go modules, MVS & toolchain resolution
 
-Read the importing package and its tests. What operation is missing from the standard library, the existing owner or the selected dependency? Use supported options before writing an adapter. Prefer a maintained library for a substantial general mechanism once its cost and compatibility make sense.
+Which code does this build use? Read the importing package and its tests. What operation is missing from the standard library, the existing owner or the selected dependency? Use supported options before writing an adapter. Prefer a maintained library for a substantial general mechanism once its cost and compatibility make sense.
 
-Run `go version` and `go env GOMOD GOWORK GOTOOLCHAIN GOOS GOARCH CGO_ENABLED GOFLAGS` in the affected module. Inspect the active workspace, replacements, vendor mode and CI tags. Under the project's module mode, `go list -m -json all` shows selected versions and replacements. In vendor mode inspect vendor/modules.txt and actual package directories. `go mod why -m` can explain a dependency. Checksums in go.sum alone cannot identify the selected implementation.
+Run `go version` and `go env GOMOD GOWORK GOTOOLCHAIN GOOS GOARCH CGO_ENABLED GOFLAGS` in the affected module. Inspect the active workspace, `replace` directives, vendor mode and CI tags. Under the project's module mode, `go list -m -json all` shows minimal version selection (MVS) results and replacements. In vendor mode inspect `vendor/modules.txt` and actual package directories. `go mod why -m` can explain a dependency. Checksums in `go.sum` alone cannot identify the selected implementation.
 
 Check [minimum language and toolchain selection](https://go.dev/doc/toolchain) and the documentation for that release. A file's build constraint can affect its language version. Per-iteration variables declared by the loop require [Go 1.22 semantics](https://go.dev/doc/go1.22). Assigning an existing variable still reuses it. Check old consumers outside go.work when a local replacement could mask a broken release.
 

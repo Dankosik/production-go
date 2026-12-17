@@ -39,4 +39,4 @@ go test -count=1 -v .
 
 In a scratch copy of [records](../examples/records/records.go), run `go test -count=1 -v ./...`. Replace `bytes.Clone(scan.Bytes())` with `scan.Bytes()` and remove the unused bytes import. Rerun unchanged tests. Look for a content failure in TestReadKeepsFirstLineAcrossRefill while TestSingle passes. This is a manual targeted mutation. A build error gives no evidence of detection. In the observed diff run Gremlins produced no results for this repair.
 
-For real changes follow [coordinator evidence](../skills/go-coder/references/evidence.md).
+For real changes follow [mutation evidence and triage](../skills/go-coder/references/mutation.md#diff-mutations).
