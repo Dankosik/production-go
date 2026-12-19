@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Review"
+  short_description: "Two-axis independent Go review in fresh contexts"

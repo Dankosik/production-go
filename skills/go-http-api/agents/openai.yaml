@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go HTTP API"
+  short_description: "Mounted net/http auth, JSON, idempotency, streaming"

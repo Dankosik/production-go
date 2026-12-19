@@ -1,21 +1,23 @@
 # Slice aliasing, buffer lifetime & cleanup
 
-When is the last read? The next `Scan` call sets the deadline for using the previous `Scanner.Bytes()` token. Passing a slice as an argument to a goroutine copies only the slice header; even an unbuffered channel send can complete before the receiver finishes reading the backing array.
+## Buffer reuse & handoffs
 
-[Scanner bytes across a handoff](lifetime-example.md)
+Identify the last read of every slice. Passing a slice to a goroutine or channel copies only the header—even an unbuffered channel send can return before the receiver finishes reading the backing array.
 
-A live producer needs a draining consumer and an exit if that consumer leaves. If the next `Scan` can overwrite a token still in use, snapshot it with `bytes.Clone` (or `Text()` for a retained string) before the handoff. Keep `Bytes()` when the last read precedes the next `Scan`. Verify retained contents after advancing — a race-free run can still return the wrong line.
+- **`bufio.Scanner.Bytes()`** expires on the next `Scan` call; see [scanner bytes across a handoff](lifetime-example.md). Snapshot with `bytes.Clone` (or `Text()`) whenever a value outlives the current iteration; keep zero-copy `Bytes()` only when the last read finishes before the next `Scan`.
+- **`sql.RawBytes`** expires on `Next`, `Scan`, or `Close`; scan into `*[]byte` when callers retain the value.
+- Verify retained values **after advancing and refilling the buffer**—`-race` stays quiet on sequential aliasing bugs.
 
 ## Backing-array retention & aliasing
 
-A **3-index slice** (`b[:n:n]`) prevents `append` from overwriting a neighbor, yet leaves element writes visible. A shallow clone still shares nested slices, maps and pointers. Copy only the mutable part whose lifetime changes (`bytes.Clone`, `strings.Clone`). Return pooled storage after the last user, including queued writes. For SQL, `sql.RawBytes` expires on `Next`, `Scan` or `Close`; scanning into `*[]byte` gives the caller a copy.
+- A **3-index slice** (`b[:n:n]`) stops `append` from clobbering neighbors, yet element writes remain aliased and the full backing array stays pinned in memory.
+- Shallow clones still share nested slices, maps, and pointers; clone only the mutable layers whose lifetime extends (`bytes.Clone`, `strings.Clone`).
+- Return pooled buffers only after the last consumer—including queued writes—finishes.
 
-Distinguish when an iteration ends, when a retained item can change and how much **backing-array memory** a short subslice keeps alive.
+## Cleanup ownership
 
-## Cleanup ownership & defer in loops
-
-Arrange cleanup as soon as the API makes the caller responsible. Some calls [return a release function even on error](release-example.md). Others provide a usable handle only on success.
-
-Avoid **`defer` in long loops** by extracting a per-item function so files and locks are released per iteration rather than held until return. A caller lending a writer generally keeps `Close`. The layer adding buffering owns `Flush`. State who closes a returned stream and what an early exit does. For work crossing a return, follow [execution lifetime](../../go-concurrency/references/execution.md).
+- Install cleanup as soon as the API transfers ownership. Some APIs [return a release function even on error](release-example.md); others return a valid handle only on success.
+- A caller lending an `io.Writer` owns `Close`; the layer adding buffering owns `Flush`. Document who closes a returned stream and what early exit does.
+- For work that outlives the function return, call the Skill tool with `go-concurrency`.
 
 [Scanner.Bytes](https://pkg.go.dev/bufio#Scanner.Bytes) · [Rows.Scan](https://pkg.go.dev/database/sql#Rows.Scan)

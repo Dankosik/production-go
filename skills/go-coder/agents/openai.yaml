@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Coder"
+  short_description: "Go caller contracts, ownership, and daily change flow"

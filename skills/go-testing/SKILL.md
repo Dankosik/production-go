@@ -1,20 +1,49 @@
 ---
 name: go-testing
 description: >-
-  Design or audit Go tests, examples, fuzz targets, race checks and mutation evidence. Detect empty or skipped go test runs, test cancellation and verify contracts across implementations.
+  Falsifiable Go tests, vertical red-green slices, and Mutation Mental Test. Use
+  when writing or auditing Go tests, synctest, fuzzers, test events, or
+  mutations.
 license: MIT OR Apache-2.0
 ---
 
 # Falsifiable Go tests & Mutation Mental Test
 
-What would turn this test red? Apply the **Mutation Mental Test**: remove the guard, swap the order of two effects or stop copying a retained slice. Name the assertion that would fail. If uncertain, make that change in a disposable copy and watch the product test fail for the intended reason.
+Read the repo's `GLOSSARY.md` and relevant ADRs if present so test and fixture names match the project's domain language.
 
-Use the narrowest layer that can see the difference. Derive the expected result independently. Keep the input and decisive event visible. A helper may set up transport, leaving the real response in view. Check what a second caller observes after refusal, partial success, panic cleanup or cancellation. Preserve assertions on money, bounds, isolation, authorization, redaction and rollback.
+## Pre-agreed seams & vertical slices
 
-- Prefer external `package p_test` for a reusable public promise. Use same-package tests for private algorithms and unreachable limits. Verify a disputed compile-time obligation with a minimal client and a control that compiles. An example without an output directive supplies compilation evidence only.
-- Exercise the optional method the real caller selects. In [io.Copy](../go-coder/references/copy-paths-example.md), a source's WriterTo masks the destination's ReaderFrom. To reach ReaderFrom, expose only Read on the source, e.g. `struct{ io.Reader }{src}`. Assert the promised effect, such as bytes accounted for.
-- Exercise precedence through the mounted HTTP handler. Use loopback for disconnects, framing or real streaming. Use an isolated real database, pooler or broker for its behavior. Never drop shared streams or mock away the boundary being proved.
-- Supply a time or seed directly to pure logic. Coordinate goroutines by events. On Go 1.25+, [synctest](https://pkg.go.dev/testing/synctest) can isolate in-memory waits and virtual time. Wait establishes quiescence inside its bubble. Join owned work before return. Real sockets need their own synchronization. Avoid sleeps as proof.
-- Run the race detector on exercised concurrent paths where supported. Persist meaningful fuzz failures as regression inputs. Distinguish seed execution from a timed fuzz campaign.
+- Name the **seams** under test before writing tests, with a one-line note on what each seam catches and misses. If the interface shape is unclear, call the Skill tool with `go-engineering-craft`.
+- Work in **vertical slices**: write one failing test (**red**), implement the minimal code to pass (**green**), then move to the next slice. Keep refactoring separate for review.
 
-For a filtered run, [check actual test events](references/runs.md). When verifying mutation evidence, [check the diff and report](../go-coder/references/mutation.md#diff-mutations) before interpreting a score. For scripts and test utilities follow [native validation](../go-engineering-craft/SKILL.md#build-and-verification-glue). Stop when each consequential distinction has evidence at the layer making the promise.
+## Reject these test anti-patterns
+
+- **Implementation-coupled**: tests private helpers or internal mocks and breaks on behavior-preserving refactors. Use external `package p_test` for public contracts; reserve same-package tests for private algorithms or unreachable internal limits.
+- **Tautological**: computes expected values with the production formula. Derive expected results independently (known-good literals, worked examples, specification).
+- **Mock drift**: boundary mocks return states the real dependency never produces. Test through real boundaries—mounted HTTP mux, loopback TCP for streaming/disconnects, isolated real DB/pooler for transactions.
+- **Horizontal slicing**: writing all tests or all production code in bulk before seeing red-green feedback.
+
+## Mutation Mental Test
+
+For every material guard, ordering constraint, or defensive copy: mentally delete or invert it and name the exact assertion that turns **red**. When uncertain, apply that mutation in a disposable copy and watch the product test fail for the intended reason.
+
+## Go testing mechanics
+
+- **Caller-visible failure states**: test what a second caller observes after refusal, partial success, panic cleanup, or cancellation. Preserve assertions on money, bounds, isolation, authorization, redaction, and rollback.
+- **Optional interface paths**: `io.Copy` prefers source `io.WriterTo` over destination `io.ReaderFrom`; wrap the source as `struct{ io.Reader }{src}` to isolate `ReaderFrom` and assert the promised effect.
+- **Deterministic concurrency**: pass clocks and seeds directly to pure logic; coordinate goroutines with events or Go 1.25+ [`testing/synctest`](https://pkg.go.dev/testing/synctest) bubbles (`synctest.Wait` proves quiescence for in-memory waits; real sockets require their own synchronization).
+- **Race, fuzz & examples**: run `-race` on concurrent paths; persist discovered fuzz failures as regression seeds; distinguish seed replay from timed fuzz campaigns. Remember a Go `Example` without an `// Output:` directive checks compilation only.
+- **Build glue**: call the Skill tool with `go-engineering-craft` for scripts, CI, and test-helper validation.
+
+## Branch references
+
+Open only when entering that branch:
+
+| Need | Read |
+| --- | --- |
+| Filtered runs, empty selections, skipped subtests, or test-freeze inventories (**verified test events**) | [references/runs.md](references/runs.md) |
+| Diff mutations with Gremlins, manual targeted mutations, and outcome triage | [references/mutation.md](references/mutation.md) |
+
+## Done when
+
+Every modified invariant has an independent-expectation test at the seam making the promise, kills its `Mutation Mental Test`, and passes with **verified test events** (zero empty selections, zero hidden skipped subtests).

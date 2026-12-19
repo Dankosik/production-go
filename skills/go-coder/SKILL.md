@@ -1,28 +1,48 @@
 ---
 name: go-coder
 description: >-
-  Use for every Go code change, from a private rename to a new package, exported API, wire format or refactor. Covers caller contracts, error wrapping, interfaces, generics, zero values, slice aliasing, partial results and cleanup.
+  Go caller contracts and ownership. Use when editing Go code, designing
+  exported APIs, or deciding error wrapping, zero values, slice aliasing, or
+  cleanup.
 license: MIT OR Apache-2.0
 ---
 
-# Go changes — caller contract & ownership
+# Go caller contracts & ownership
 
-Read the call and the next line. Can the caller use the result on error? Has anything been sent? May the next call reuse that memory? Put the answer where the caller needs it. Keep a direct loop or a few early returns when they already tell the whole story.
+Read the repo's `GLOSSARY.md` and relevant ADRs if present so package, type, and error names match the project's domain language.
 
-**Small mechanical edit** (private rename, typo, constant) with unchanged contract: edit directly, verify green (`gofmt`, `go vet`, uncached `go test -count=1`), and check the diff. **Substantive change, workflow gates, or delegation?** Open the [change workflow](references/pipeline.md) before editing. **Assigned a phase?** Use only your brief, contract, primary sources and matching craft references. Leave coordination and other roles closed. A review or investigation alone grants no write access.
+Read a real call and the line after it. On error, what can the caller still use, what has already been sent or committed, what must be released, and may the next call reuse that memory? Put those answers in the **caller contract**. Keep a plain loop or early returns when they already tell the full story.
 
-## Before editing
+## Choose the path
 
-Follow the project's engineering and validation policy. For a new mechanism or boundary use [Go engineering craft](../go-engineering-craft/SKILL.md). Check [resolved dependencies](../go-dependencies/SKILL.md) before writing a utility. Open the matching rules. Follow their runnable examples only for the specific failure or API you need to check.
+- **Small mechanical edit** (private rename, typo, constant, unchanged contract): edit directly, verify green (`gofmt`, `go vet`, uncached `go test -count=1`), and inspect the diff.
+- **Substantive change** (features, refactors, bugfixes, contract or seam changes): read [references/pipeline.md](references/pipeline.md) before editing.
+- **Multi-branch competitive delivery** (high-stakes irreversible seam with two viable internal designs): tell the user to run `/go-deliver` (user-invoked).
+- **Assigned a phase inside `/go-deliver`?** Follow only your phase brief, frozen contract, primary sources, and matching decision references. A review or diagnosis grants no write access.
+
+## Coordinate with other Go skills
+
+Call the Skill tool directly (one skill per call) when entering these branches:
+
+| Need | Skill |
+| --- | --- |
+| New seam, shared policy, Deletion Test, Design It Twice | `go-engineering-craft` |
+| Modules, MVS, `go.mod`/`go.work`/vendor, toolchain versions | `go-dependencies` |
+| Writing or auditing tests, fuzzers, `synctest`, mutations | `go-testing` |
+| Concurrency, HTTP, PostgreSQL, security, or profiling seams | `go-concurrency` · `go-http-api` · `go-postgres` · `go-security` · `go-performance` |
+| Root-cause bug diagnosis or independent review | `go-debugging` · `go-review` |
+
+## Core Go references
+
+Open only the branch you are deciding:
 
 | When deciding | Read |
 | --- | --- |
-| Package boundaries, interfaces, wrappers, embedding, generics, doc comments | [Packages, interfaces & wrappers](references/packages.md) |
-| Zero values, private-field invariants, PATCH presence, overflow, decoding | [Zero values & invariants](references/values.md) |
-| Error wrapping (`%w` vs `%v`), `errors.Is`/`As`, partial progress, resume | [Errors & partial progress](references/errors.md) |
-| Slice aliasing, `Scanner.Bytes`, backing-array retention, close/flush cleanup | [Slice aliasing & cleanup](references/lifetime.md) |
-| Goroutines, cancellation, channels, locks, shutdown, capacity release | [Concurrency](../go-concurrency/SKILL.md) |
-| HTTP handlers/clients, PostgreSQL/RLS/retries, auth/SSRF/redaction | [HTTP](../go-http-api/SKILL.md) · [PostgreSQL](../go-postgres/SKILL.md) · [Security](../go-security/SKILL.md) |
-| Falsifiable tests, root-cause diagnostics, benchmarks & profiling | [Testing](../go-testing/SKILL.md) · [Debugging](../go-debugging/SKILL.md) · [Performance](../go-performance/SKILL.md) |
+| Package seams, interfaces, wrappers, embedding, generics, compatibility | [references/packages.md](references/packages.md) |
+| Zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
+| Error wrapping (`%w` vs `%v`), partial results, error precedence, resume | [references/errors.md](references/errors.md) |
+| Slice aliasing, `Scanner.Bytes`, backing-array retention, cleanup ownership | [references/lifetime.md](references/lifetime.md) |
 
-Validate before spending the resource. Keep validation, mutation and publication in their real order. Bind the checked value to the operation that uses it. Keep a rejected request recoverable. A shorter expression earns nothing if it obscures the last successful effect.
+## Core order
+
+Validate before spending resources. Keep validation, mutation, and publication in real execution order, bind the validated value to the operation that consumes it, and leave rejected requests recoverable.

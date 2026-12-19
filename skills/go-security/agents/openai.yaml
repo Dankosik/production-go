@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Security"
+  short_description: "Fail-closed Go auth, JWT, SSRF, os.Root, redaction"

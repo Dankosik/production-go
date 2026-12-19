@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Concurrency"
+  short_description: "Goroutine ownership, cancellation, and synchronization"

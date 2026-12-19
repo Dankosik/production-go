@@ -1,0 +1,5 @@
+interface:
+  display_name: "Go Deliver"
+  short_description: "Multi-branch isolated-clone delivery for high-stakes Go"
+policy:
+  allow_implicit_invocation: false

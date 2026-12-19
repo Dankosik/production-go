@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Testing"
+  short_description: "Vertical red-green slices, Mutation Mental Test, events"

@@ -1,34 +1,39 @@
 ---
 name: go-review
 description: >-
-  Independent read-only review of a Go diff, PR, design or package. Judge task compliance and test sensitivity separately from invariants, responsibility and the Deletion Test.
+  Two-axis Go review: Contract & Falsifiability vs Invariants & Craft. Use when
+  reviewing a Go diff, PR, or package for bugs, weak tests, or Deletion Test
+  issues.
 license: MIT OR Apache-2.0
 ---
 
 # Independent Go review
 
-Start in a fresh read-only context with the original task, immutable base and candidate, paths, contract and raw verification results. No inherited discussion, author rationale or self-review. Read the actual callers, package and relevant [Go decisions](../go-coder/SKILL.md) and [engineering principles](../go-engineering-craft/SKILL.md). Do not edit. Use primary evidence. Avoid exploratory builds for a defect already established by source.
+Read the repo's `GLOSSARY.md` and relevant ADRs if present. Run in a **fresh read-only context window** (do not fork parent conversation history). Start only from the task, immutable base and candidate revisions, target paths, caller contract, and raw verification outputs—omit author rationale and prior deliberations. Read actual callers and packages, stay strictly read-only, and skip exploratory builds for defects already proven in source.
 
-For an assigned axis execute only that section and return its judgment. A standalone review includes both. Preserve separate `## Axis 1` and `## Axis 2` sections in the assembled report. Never merge or re-rank findings across them.
+When reviewing a substantive change, spawn both axes **in parallel** as separate fresh non-forked read-only subagents, each assigned only its own section. A standalone review runs both sections. Keep `## Contract & Falsifiability` and `## Invariants & Craft` separate in the assembled report; never merge or re-rank findings across axes.
 
-## Axis 1
+## Contract & Falsifiability
 
-*Contract compliance and test falsifiability — can this pass while the request is broken?*
+*Can this pass while the caller contract is broken?*
 
-Compare the original promise with the assembled diff and real clients. Follow input through decoder, operation, durable effect, response, schema and metrics. Check scope, compatibility, swallowed errors, the last acknowledged write and the state on retry.
+- Compare the task and caller contract against the diff and real callers across decoding, operation, durable effect, response, schema, and metrics. Check scope, compatibility, swallowed errors, last acknowledged write, and retry state.
+- Call the Skill tool with `go-testing` to audit test sensitivity: apply the `Mutation Mental Test`, inspect **verified test events** (executed names, filters, build tags, skipped subtests, mutation outcomes), and flag `implementation-coupled`, `tautological`, or `mock drift` tests.
+- Verify suspicious names against the caller's actual contract before reporting a defect. Separate missing evidence from a proven failure.
 
-Apply the Mutation Mental Test: invert or delete each material guard mentally and name the test and independent expected value that must fail. Check the actual executed names, filters, tags, skipped subtests and mutation outcomes. Look for a mock replacing the boundary, a sleep replacing an event, or a test that derives the answer from the new code. A plausible reading of a name can guide the search; verify it against the caller's actual contract before reporting a defect. Distinguish missing evidence from a proven failure.
+## Invariants & Craft
 
-## Axis 2
+*Who must now know the order, and what fails the Deletion Test?*
 
-*Production invariants, caller obligations and the Deletion Test — who must now know the order?*
+- Call the Skill tool with `go-engineering-craft`, plus each specialist skill matching the touched seams (`go-coder`, `go-concurrency`, `go-http-api`, `go-postgres`, `go-security`, `go-performance`, `go-dependencies`).
+- Trace real callers, private constructors, zero values, decoding, restoration, and sibling transitions. Flag duplicated policy, pass-through wrappers, speculative exports, leftover superseded paths, and mock tests on scripts or helpers.
+- Skip formatting and mechanical checks already enforced by `gofmt`, `go vet`, or repo linters.
 
-Who coordinates step order, cancellation and recovery, and across how many callers is that knowledge duplicated? Trace the actual caller, private constructors, zero values, decoding, restoration and sibling transitions. Apply the Deletion Test to wrappers, duplicate policy, speculative exports, script layers and tests on infrastructure or helpers.
+## Refutation & verdict
 
-Challenge the boundaries actually touched. Can a retained slice alias change? Can an old worker release a new claim? Who joins producers and holds capacity during cancellation? Check blocking work under locks and pool leases. Follow a canceled commit, a rejected replay against a warm cache, tenant isolation, mounted authentication order, malformed input and diagnostic redaction. Check the applicable specialist contract and whether any superseded paths remain reachable.
-
-## Refutation
-
-A blocking finding needs a file and line, reachable counterexample or two independently edited copies of one rule, and a minimal compilable remedy. Separate advisory suggestions. Omit taste and formatter trivia. The repair owner reproduces every confirmed defect in red before editing, keeps the regression and checks the fix against the Deletion Test. Refute false positives with direct evidence. Report unresolved authority to its owner.
-
-Give each assigned axis an explicit result with evidence. End the assembled review with exactly one verdict. **FAIL** for any anchored blocker, **NEEDS_PARENT** for missing specification, policy, authority or decisive evidence without a proven blocker (name who can resolve it), **PASS** for zero blockers with sufficient evidence. Mark unrun checks `pending CI`. A supported PASS without edits is complete.
+- Every **blocking finding** must cite `file:line`, a reachable counterexample (or two diverging copies of one rule), and a minimal compilable remedy. List advisory suggestions separately.
+- **Repair rule**: reproduce every confirmed defect in **red** before editing, keep the regression test, check the fix against the `Deletion Test`, and refute false positives with direct evidence. Route unresolved policy questions to their owner.
+- Report an explicit result with evidence for each axis, then end with one overall verdict:
+  - **`FAIL`**: any anchored blocking finding.
+  - **`NEEDS_PARENT`**: missing specification, policy, authority, or decisive evidence without a proven blocker (name who resolves it).
+  - **`PASS`**: zero blockers with sufficient evidence (mark unrun checks `pending CI`). A supported `PASS` with zero edits is complete.

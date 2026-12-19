@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify this collection's frontmatter subset, local link graph and manifests."""
+"""Verify skills frontmatter, invocation sync, local link graph, and manifests."""
 
 import json
 import re
@@ -22,9 +22,17 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
+def skill_dir_for(path):
+    if not path.is_relative_to(skills):
+        return None
+    rel = path.relative_to(skills)
+    return skills / rel.parts[0] if rel.parts else None
+
+
 def links(path):
     targets = set()
     in_code = False
+    owner_skill = skill_dir_for(path)
     for line_no, line in enumerate(read(path).splitlines(), 1):
         if line.lstrip().startswith(("```", "~~~")):
             in_code = not in_code
@@ -37,8 +45,15 @@ def links(path):
             part, _, anchor = link.partition("#")
             dest = (path.parent / part).resolve() if part else path
             label = f"{path.relative_to(root)}:{line_no} {link}"
-            boundary = skills if path.is_relative_to(skills) else root
-            if not dest.is_relative_to(boundary) or not dest.exists():
+            boundary = owner_skill if owner_skill else root
+            if not dest.is_relative_to(boundary):
+                failures.append(
+                    f"{label} (cross-skill link forbidden; call the Skill tool instead)"
+                    if owner_skill
+                    else label
+                )
+                continue
+            if not dest.exists():
                 failures.append(label)
                 continue
             if anchor and dest.is_file():
@@ -47,10 +62,78 @@ def links(path):
                     re.sub(r"[^\w\s-]", "", h.lower()).replace(" ", "-")
                     for h in headings
                 ]
-                require(anchor in ids, label)
+                require(anchor in ids, f"{label} (missing anchor #{anchor})")
             targets.add(dest)
     require(not in_code, f"{path} unclosed fence")
     return targets
+
+
+def parse_frontmatter(path):
+    text = read(path)
+    match = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.DOTALL)
+    if not match:
+        failures.append(f"{path.relative_to(root)}: malformed frontmatter or missing body")
+        return None, ""
+    raw_fm, body = match.groups()
+    data = {}
+    lines = raw_fm.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        key_match = re.match(r"^([a-z0-9-]+):(?:\s*(.*))?$", line)
+        if not key_match:
+            failures.append(f"{path.relative_to(root)}: invalid frontmatter line: {line}")
+            return None, body
+        key, val = key_match.groups()
+        val = (val or "").strip()
+        if key in data:
+            failures.append(f"{path.relative_to(root)}: duplicate key `{key}`")
+            return None, body
+        if val == ">-":
+            folded = []
+            i += 1
+            while i < len(lines) and lines[i].startswith("  "):
+                folded.append(lines[i][2:].strip())
+                i += 1
+            if not folded:
+                failures.append(f"{path.relative_to(root)}: empty folded value for `{key}`")
+                return None, body
+            data[key] = " ".join(folded)
+            continue
+        if ": " in val and not (
+            (val.startswith('"') and val.endswith('"'))
+            or (val.startswith("'") and val.endswith("'"))
+        ):
+            failures.append(f"{path.relative_to(root)}: unquoted `: ` in `{key}`")
+        data[key] = val.strip('"').strip("'")
+        i += 1
+    return data, body
+
+
+def parse_openai_yaml(path):
+    if not path.is_file():
+        failures.append(f"Missing {path.relative_to(root)}")
+        return {}
+    sections = {}
+    current = None
+    for line_no, line in enumerate(read(path).splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        sec = re.match(r"^([a-z_]+):$", line)
+        if sec:
+            current = sec.group(1)
+            sections.setdefault(current, {})
+            continue
+        kv = re.match(r"^  ([a-z_]+):\s*(.+)$", line)
+        if kv and current is not None:
+            k, v = kv.groups()
+            sections[current][k] = v.strip().strip('"').strip("'")
+            continue
+        failures.append(f"{path.relative_to(root)}:{line_no}: unexpected line `{line}`")
+    return sections
 
 
 documents = {
@@ -60,26 +143,49 @@ documents = {
 }
 graph = {path: links(path) for path in documents}
 entries = {path / "SKILL.md" for path in skills.iterdir() if path.is_dir()}
-require(len(entries) == 11, "Expected the eleven documented skills")
+require(len(entries) == 12, f"Expected 12 documented skills, found {len(entries)}")
+
+allowed_keys = {"name", "description", "license", "disable-model-invocation"}
 for entry in sorted(entries):
     require(entry in graph[root / "README.md"], f"Missing README entry {entry}")
     name = entry.parent.name
     require(
-        re.fullmatch(r"go-[a-z0-9]+(?:-[a-z0-9]+)*", name) and len(name) <= 64, name
+        re.fullmatch(r"go-[a-z0-9]+(?:-[a-z0-9]+)*", name) and len(name) <= 64,
+        f"Invalid skill folder name {name}",
     )
-    header = re.fullmatch(
-        r"---\nname: ([a-z0-9-]+)\ndescription: >-\n((?:  [^\n]+\n)+)"
-        r"license: MIT OR Apache-2\.0\n---\n(.+)",
-        read(entry),
-        re.DOTALL,
-    )
-    if not header:
-        failures.append(f"{name} malformed frontmatter or missing body")
+    fm, body = parse_frontmatter(entry)
+    if fm is None:
         continue
-    declared, description, body = header.groups()
-    require(declared == name and 0 < len(description.strip()) <= 1024, name)
-    require(len(body.splitlines()) <= 500 and body.strip(), name)
-    # Reach role briefs through the coordinator without exposing them to implementers.
+    unknown = set(fm) - allowed_keys
+    require(not unknown, f"{name}: unknown frontmatter keys {sorted(unknown)}")
+    require(fm.get("name") == name, f"{name}: frontmatter name mismatch")
+    require(fm.get("license") == license_id, f"{name}: invalid license")
+    desc = fm.get("description", "")
+    require(0 < len(desc) <= 1024, f"{name}: invalid description length")
+    require(len(body.splitlines()) <= 500 and body.strip(), f"{name}: invalid body")
+
+    user_invoked = fm.get("disable-model-invocation") == "true"
+    if "disable-model-invocation" in fm:
+        require(
+            fm["disable-model-invocation"] in ("true", "false"),
+            f"{name}: disable-model-invocation must be boolean",
+        )
+
+    openai = parse_openai_yaml(entry.parent / "agents" / "openai.yaml")
+    iface = openai.get("interface", {})
+    require(bool(iface.get("display_name")), f"{name}: missing openai.yaml display_name")
+    require(
+        bool(iface.get("short_description")),
+        f"{name}: missing openai.yaml short_description",
+    )
+    allow_implicit_false = (
+        openai.get("policy", {}).get("allow_implicit_invocation") == "false"
+    )
+    require(
+        user_invoked == allow_implicit_false,
+        f"{name}: SKILL.md disable-model-invocation and agents/openai.yaml policy out of sync",
+    )
+
     seen, stack = set(), [entry]
     while stack:
         path = stack.pop()
@@ -88,7 +194,7 @@ for entry in sorted(entries):
         seen.add(path)
         stack.extend(graph.get(path, ()))
     for ref in entry.parent.rglob("*.md"):
-        require(ref in seen, f"Unreachable {ref}")
+        require(ref in seen, f"Unreachable {ref.relative_to(root)}")
 
 
 def manifest(path):
@@ -140,5 +246,5 @@ for key in ("composerIcon", "logo"):
 if failures:
     sys.exit("\n".join(failures))
 print(
-    f"OK: {len(entries)} skills, {len(graph)} Markdown files, local links, role reachability, 4 manifests"
+    f"OK: {len(entries)} skills, {len(graph)} Markdown files, invocation sync, local links, role reachability, 4 manifests"
 )

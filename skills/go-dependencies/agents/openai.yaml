@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go Dependencies"
+  short_description: "Go modules, MVS, go.work, vendor, and toolchain audit"

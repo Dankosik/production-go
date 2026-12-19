@@ -1,0 +1,3 @@
+interface:
+  display_name: "Go PostgreSQL"
+  short_description: "Transactions, tenant RLS, pooling, and CommitUnknown"

@@ -1,18 +1,30 @@
 ---
 name: go-performance
 description: >-
-  Measure Go latency, throughput, allocations, heap retention, RSS, lock contention, startup and build costs with benchmarks, pprof and traces.
+  Measured Go profiling and benchmarks. Use when measuring latency, allocations,
+  heap/RSS retention, or contention with benchstat or pprof.
 license: MIT OR Apache-2.0
 ---
 
 # Performance profiling & benchmarks
 
-Which wait or cost matters to the user? Fix the workload, baseline, target and rollback threshold first. Include the last byte for a streaming client, queue time for an overloaded service and the same failure mix on both sides. A microbenchmark cannot establish service p99.
+Fix the workload, baseline, target, and rollback threshold before changing code. Include the final byte for streaming clients, queue wait time under load, and identical failure mixes on both sides—a microbenchmark alone cannot prove service p99.
 
-Use optimized builds with comparable hardware, Go versions, tags, cgo, `GOMAXPROCS`, `GOMEMLIMIT` and PGO profiles. Repeat and interleave old and new runs. For a package benchmark, `go test -run '^$' -bench '^BenchmarkParse$' -benchmem -count=10 .` is a starting point. Verify the named benchmark actually ran. Compare distributions with `benchstat` when available. Report noise and profiling overhead.
+## Measure before optimizing
 
-Inspect CPU profiles for running work, execution traces (`go tool trace`) for scheduling and blocking, `mutex` and `block` profiles for contention, and escape analysis (`-gcflags=-m`) for unexpected heap escapes. Separate allocated bytes (`alloc_space`) from retained heap (`inuse_space`) and OS residency. On Linux distinguish file-backed mappings and anonymous RSS; neither alone proves a leak. Use matching symbols and comparable optimized binaries.
+- **Comparable runs**: use optimized builds on matched hardware, Go versions, build tags, cgo, `GOMAXPROCS`, `GOMEMLIMIT`, and PGO profiles. Repeat and interleave base and candidate runs.
+- **Package benchmarks**: start from `go test -run '^$' -bench '^BenchmarkName$' -benchmem -count=10 .`, confirm the named benchmark executed, compare distributions with `benchstat`, and report variance and profiler overhead.
+- **Pick the right tool**:
+  - CPU profile (`pprof`) → running CPU work.
+  - Execution trace (`go tool trace`) → scheduling delays and goroutine blocking.
+  - `mutex` and `block` profiles → lock and channel contention.
+  - Escape analysis (`-gcflags=-m`) → unexpected heap escapes.
+  - Memory profiles → distinguish allocated bytes (`alloc_space`), retained heap (`inuse_space`), and OS residency (on Linux, separate file-backed mappings from anonymous RSS; neither alone proves a leak).
 
-For a measured hotspot read [allocation, GC retention & contention](references/cost.md). Preserve cancellation, ordering, backpressure, memory bounds and recovery. Keep the simpler code if the data cannot distinguish them. State the remaining hypothesis separately from measured effects.
+For a confirmed hotspot, read [references/cost.md](references/cost.md) (allocations, GC tail retention, contention, buffering, binary size).
+
+## Done when
+
+Measured before/after evidence supports the added complexity while preserving cancellation, ordering, backpressure, memory bounds, and recovery; keep the simpler implementation whenever measurements cannot separate them, and state remaining hypotheses separately from measured effects.
 
 [Go diagnostics](https://go.dev/doc/diagnostics)

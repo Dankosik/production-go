@@ -1,27 +1,22 @@
 # Error wrapping, matching & partial progress
 
-What can the caller do with the error? Write the recovery branch first. A reader supplied by a caller may report an error the caller recognizes. A storage driver chosen inside the package may change. Wrapping with `%w` exposes the cause to `errors.Is` / `errors.As` (and `errors.AsType` on Go 1.26+); opaque translation with `%v` formats the cause without committing to its identity. Decide which promise you can keep.
+Write the caller's recovery branch first to decide what the error must expose.
 
-[Wrapping and translating errors](errors-example-1.md)
+## Wrapping vs translation
 
-Preserve cancellation or a distinct retry decision if the client relies on it. Keep private text out of every response and diagnostic. Add safe operation context once. Give a broken reference both safe endpoints and a location. Use a **typed error** for structured data a caller acts on, a **sentinel error** for a stable category. Keep metric labels independent of prose.
+- **Wrap with `%w`** when the caller legitimately matches the underlying cause (`errors.Is`, `errors.As`, or Go 1.26+ `errors.AsType`)—for example, a caller-supplied `io.Reader` error or `context.Canceled`.
+- **Translate with `%v` (opaque)** when wrapping an internal storage or driver error you must stay free to swap without breaking callers.
+- Use a **typed error** for structured data a caller branches on, and a **sentinel error** for a stable category. Add safe operation context once, keep private details out of errors/responses, and keep metric labels independent of error text.
 
 ## Partial results & error precedence
 
-A Reader may deliver bytes with an error. Dropping the prefix can lose a record. Count bytes successfully copied and preserve a non-EOF source error when the contract requires it.
+- **`io.Reader` may return `n > 0` with a non-nil error.** Process returned bytes before handling the error so records are not silently dropped; see [reading bytes with an error](errors-example-2.md).
+- **`io.Copy` failure order.** Its generic loop writes returned bytes before reporting a read error; if both read and write fail, the write error takes precedence. Remember [WriterTo and ReaderFrom can take over](copy-paths-example.md). `io.ReadFull` drops a simultaneous error once the requested byte count is filled. Preserve literal `io.EOF` where streaming contracts require it.
 
-[Reading bytes with an error](errors-example-2.md)
+## Resuming after partial failure
 
-Use io.Copy when its failure order fits. Its generic path writes returned data first. If both read and write fail, the write failure explains where progress stopped. [WriterTo and ReaderFrom can take over](copy-paths-example.md). ReadFull drops a simultaneous error once the requested count is satisfied. Keep literal io.EOF where a streaming API requires it.
+- Returning `(n int, err error)` supports resuming at `items[n:]` **only when a failed item accepts nothing** (atomic per-item send).
+- Against a streaming `io.Writer`, a failed row may have already flushed a partial prefix; retrying from `n` can duplicate bytes. Promise resume only with a byte offset, an idempotent sink, or an explicit recovery protocol.
+- **Sticky errors & cleanup errors.** Buffered writers work with sticky errors when only final completion matters. Always inspect `Flush` and meaningful `Close` errors. Preserve the primary error unless the contract exposes both; note that `errors.Join` changes what `errors.Is` and `errors.As` match.
 
-## Can the client resume at n?
-
-When a failed send accepts nothing, a simple loop carries the entire recovery protocol. There is no need for a result struct or a generic traversal.
-
-[Resuming after a rejected send](errors-example-3.md)
-
-Change send to an io.Writer and that promise disappears. Part of the next row may already be visible. Counting complete rows still helps reporting, but retrying the suffix could duplicate bytes. Establish a byte offset, an idempotent destination or an explicit recovery procedure before promising resume.
-
-A buffered writer's sticky error works when only final success matters. Check `Flush` and any meaningful `Close` failure. Preserve the primary error unless the contract exposes both; `errors.Join` changes what `errors.Is` and `errors.As` can match.
-
-[Wrapping decisions](https://go.dev/blog/go1.13-errors) · [Error values](https://go.dev/blog/errors-are-values) · [Reader](https://pkg.go.dev/io#Reader) · [Copy failure order](https://github.com/golang/go/blob/go1.27.4/src/io/io_test.go#L135-L145)
+[Go 1.13 errors](https://go.dev/blog/go1.13-errors) · [Errors are values](https://go.dev/blog/errors-are-values) · [Copy failure order](https://github.com/golang/go/blob/go1.27.4/src/io/io_test.go#L135-L145)

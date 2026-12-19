@@ -22,7 +22,7 @@
       "interface": {
         "displayName": "Production Go",
         "shortDescription": "Go engineering and review",
-        "longDescription": "Eleven skills for production Go. Follow a change from the caller contract to an independent verdict. Decide what survives an error, who owns shared data and how to prove work has stopped.",
+        "longDescription": "Twelve skills for production Go. Follow a change from the caller contract to an independent verdict. Decide what survives an error, who owns shared data and how to prove work has stopped.",
         "developerName": "Production Go contributors",
         "websiteURL": "https://github.com/Dankosik/production-go",
         "supportURL": "https://github.com/Dankosik/production-go/issues",

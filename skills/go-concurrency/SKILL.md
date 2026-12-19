@@ -1,18 +1,31 @@
 ---
 name: go-concurrency
 description: >-
-  Design or change Go goroutines, context cancellation, channels, timers, locks, singleflight, worker limits, draining and shutdown.
+  Go goroutine ownership and synchronization. Use when designing or auditing
+  goroutines, cancellation, locks, channels, timers, or shutdown.
 license: MIT OR Apache-2.0
 ---
 
 # Concurrency, cancellation & goroutine ownership
 
-Who can still make progress after return? For a goroutine, blocking call, stream or slot, read [execution lifetime](references/execution.md). For a `select`, deadline, shared claim or wakeup, read [admission and waiting](references/admission.md).
+Keep work sequential whenever sequential code meets the **caller contract**. When launching concurrent work, trace a single job from admission to its last observable effect and name who can still act after the caller leaves.
 
-Follow a single job from acceptance to its last effect. If sequential code meets the contract, leave it sequential. Otherwise name the owner of each blocking point, the event that unblocks it (no **goroutine leaks**) and the observation proving cleanup finished. A caller can stop waiting while the job still occupies capacity.
+## Core invariants
 
-Bound work before launch. Recheck eligibility after waiting. Keep a transition and its state under one owner. Move slow work, I/O, callbacks and notifications outside a lock when the protocol allows. Preserve the predicate under the lock. Avoid **lock-order inversion** and waiting for a worker that needs that same lock to exit. Waiting for an exclusive writer should rarely occupy a database connection.
+- **Explicit ownership**: name the owner of every blocking point, the event that unblocks it (preventing goroutine leaks), and the observation proving cleanup finished. Remember a caller can stop waiting while the job still holds capacity.
+- **Admission & locks**: bound work before launch, recheck eligibility after waiting, and keep each state transition under one owner. Move slow work, I/O, callbacks, and notifications outside the lock while preserving the lock-guarded predicate. Maintain consistent lock ordering and ensure workers never require a lock held by the caller waiting on them to exit.
+- **Happens-before publication**: prove cross-goroutine visibility with a [Go memory model happens-before edge](https://go.dev/ref/mem). Use a mutex for compound invariants unless profiling justifies a complete lock-free protocol.
+- **Distinct stop states**: separate *stop requested*, *work stopped*, and *result accounted for*.
 
-Prove publication with a **[happens-before edge](https://go.dev/ref/mem)** in the Go memory model. An atomic counter alone cannot keep a map and a queue consistent. Go atomics are sequentially consistent; use a mutex for a compound invariant unless a measured reason and a complete protocol justify something else. Never copy a used lock (`go vet` `copylocks`).
+## Branch references
 
-Distinguish stop requested, work stopped and result accounted for. Test the last permitted admission, a canceled waiter and the next caller. A clean race run covers the schedules exercised.
+Open only the branch you are deciding:
+
+| When deciding | Read |
+| --- | --- |
+| Goroutine shutdown, slot release, `WaitGroup`/`errgroup`, uninterruptible I/O, panic isolation | [references/execution.md](references/execution.md) |
+| `select` tie-breaking, generation tokens/ABA, barriers, `synctest`, Go 1.23–1.27 timers | [references/admission.md](references/admission.md) |
+
+## Done when
+
+Tests (with `-race` and deterministic sync or `testing/synctest` via `go-testing`) exercise the last permitted admission, a canceled waiter, and the next caller after cleanup.
