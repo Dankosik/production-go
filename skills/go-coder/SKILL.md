@@ -11,7 +11,13 @@ license: MIT OR Apache-2.0
 
 Read the repo's `GLOSSARY.md` and relevant ADRs if present so package, type, and error names match the project's domain language.
 
-Read a real call and the line after it. On error, what can the caller still use, what has already been sent or committed, what must be released, and may the next call reuse that memory? Put those answers in the **caller contract**. Keep a plain loop or early returns when they already tell the full story.
+## Engineering judgment
+
+Read a real call and the line after it. On error, what can the caller still use, what has already been sent or committed, what must be released, and may the next call reuse that memory? Put those answers in the **caller contract**.
+
+- Choose the simplest representation that makes the ordinary operation and recovery path clear. Give each domain decision one owner.
+- Keep orchestration readable in execution order. Validate before spending resources, leave rejected input recoverable and carry the checked value into the write. Keep publication and cleanup visible. A plain loop or early returns often tell the full story.
+- Judge a simplification by what becomes easier to verify. Can a reader see which writes survive a later failure or whether a request is safe to retry? Leave sound code alone when only preference remains.
 
 ## Choose the path
 
@@ -34,15 +40,11 @@ Call the Skill tool directly (one skill per call) when entering these branches:
 
 ## Core Go references
 
-Open only the branch you are deciding:
+Read the references for the decisions you face:
 
 | When deciding | Read |
 | --- | --- |
-| Package layout, interfaces, wrappers, embedding, generics, exported documentation, compatibility | [references/packages.md](references/packages.md) |
-| Zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
+| Methods vs functions, package layout, interfaces, wrappers, embedding, generics, exported documentation, compatibility | [references/packages.md](references/packages.md) |
+| Domain representation, zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
 | Error wrapping (`%w` vs `%v`), partial results, error precedence, resume | [references/errors.md](references/errors.md) |
-| Slice aliasing, `Scanner.Bytes`, backing-array retention, cleanup ownership | [references/lifetime.md](references/lifetime.md) |
-
-## Core order
-
-Validate before spending resources. Keep validation, mutation, and publication in real execution order, bind the validated value to the operation that consumes it, and leave rejected requests recoverable.
+| Borrowing, copying, ownership transfer, slice aliasing, `Scanner.Bytes`, backing-array retention, cleanup | [references/lifetime.md](references/lifetime.md) |

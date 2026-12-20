@@ -21,9 +21,13 @@ Run the project's native validation commands (for standalone modules: `gofmt -l 
 
 ## 4. Read back as the next maintainer
 
-Once green, hold behavior fixed. In the same session, read the change from a real call through each effect and failure. At the point of recovery, can the reader tell who owns the state, what already happened, and what is safe to retry?
+Once green, hold behavior fixed. In the same session, start from a real caller and read through each effect and failure using only what the code and its contract tell you.
 
-Simplify where a name, branch, or layer obscures those answers. Keep shared decisions under one owner and preserve the order of effects and cleanup. Leave sound code alone. Recheck any edits before review.
+- What might the caller reasonably misunderstand about ownership, partial progress or safe retry?
+- Where must a reader combine branches or reconstruct a relationship to see one domain rule? Which edits would have to land together if that rule changed?
+- Which layer could disappear without making the caller responsible for another decision, ordering constraint or cleanup step?
+
+Revise only where the answer reveals a concrete improvement. Preserve compatibility, error precedence, partial progress, aliasing and cleanup order. Recheck any edits before review.
 
 ## 5. Independent review
 
