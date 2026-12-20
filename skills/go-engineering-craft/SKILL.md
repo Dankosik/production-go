@@ -24,10 +24,10 @@ Use these terms consistently across Go design, implementation, and review:
 
 ## Principles
 
-- **Native-First.** Prefer the standard library, platform, database, or resolved modules (call the Skill tool with `go-dependencies` to verify what builds) before writing a custom adapter. Read a real caller including its error path; keep domain policy local.
+- **Native-First.** Check the current package and its callers first, including the error path. Reuse an operation that already makes the right promise in the project, standard library, platform, database, or resolved modules (call the Skill tool with `go-dependencies` to verify what builds). For unfamiliar or consequential designs, inspect how a mature implementation handles the same failure or ownership problem. Borrow only what fits the local constraints.
 - **Locality.** Trace an invariant through constructors, decode, restore, replay, and sibling commands. Converge on one **owner** when two paths share a policy; keep visually similar loops separate when their policies can diverge independently. Carry the validated value directly into the effect.
-- **Deletion Test.** Inline a proposed layer into a real caller. Keep it only if inlining forces callers to reconstruct ordering, cleanup, or driver semantics; delete pass-through wrappers, mock-only interfaces, and superseded paths together with their callers, options, and docs. Keep published contracts compatible.
-- **Design It Twice.** Whenever a public **caller contract**, database schema, wire format, or recovery protocol is costly to reverse after callers ship, compare two materially different designs in separate read-only passes against the same failure mode (cancellation, partial progress, retry). Keep the simpler design when trade-offs tie.
+- **Deletion Test.** Inline the layer in a real caller. What decision, invariant, or knowledge of the representation would the caller have to reconstruct? Even one caller can justify a module that owns a domain rule, ordering, cleanup, or driver semantics. Remove pass-through wrappers, mock-only interfaces, and superseded paths together with their callers, options, and docs. Keep published contracts compatible.
+- **Design It Twice.** For a package boundary, public **caller contract**, database schema, wire format, or recovery protocol that would be costly to reverse, compare two materially different designs in separate read-only passes against the same caller and failure. Which gives callers more capability with fewer obligations, keeps a policy change in one place, and leaves a recoverable state after failure or cancellation? Prefer the simpler design when those answers agree.
 
 ## Build and verification glue
 

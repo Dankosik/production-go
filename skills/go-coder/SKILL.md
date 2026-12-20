@@ -26,7 +26,7 @@ Call the Skill tool directly (one skill per call) when entering these branches:
 
 | Need | Skill |
 | --- | --- |
-| New seam, shared policy, Deletion Test, Design It Twice | `go-engineering-craft` |
+| New mechanism, package design, shared policy, Deletion Test, Design It Twice | `go-engineering-craft` |
 | Modules, MVS, `go.mod`/`go.work`/vendor, toolchain versions | `go-dependencies` |
 | Writing or auditing tests, fuzzers, `synctest`, mutations | `go-testing` |
 | Concurrency, HTTP, PostgreSQL, security, or profiling seams | `go-concurrency` · `go-http-api` · `go-postgres` · `go-security` · `go-performance` |
@@ -38,7 +38,7 @@ Open only the branch you are deciding:
 
 | When deciding | Read |
 | --- | --- |
-| Package seams, interfaces, wrappers, embedding, generics, compatibility | [references/packages.md](references/packages.md) |
+| Package layout, interfaces, wrappers, embedding, generics, exported documentation, compatibility | [references/packages.md](references/packages.md) |
 | Zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
 | Error wrapping (`%w` vs `%v`), partial results, error precedence, resume | [references/errors.md](references/errors.md) |
 | Slice aliasing, `Scanner.Bytes`, backing-array retention, cleanup ownership | [references/lifetime.md](references/lifetime.md) |
