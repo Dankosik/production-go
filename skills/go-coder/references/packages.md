@@ -2,7 +2,9 @@
 
 Start at the expression the caller types (`quota.Parse(s)` names the subject via the package; `time.ParseDuration(s)` disambiguates multiple parse targets). Re-examine the package seam when callers routinely alias imports or coordinate setup across packages.
 
-Keep a cohesive package together. Separate concerns into files when callers gain nothing from another import path. Leave an obvious one-off check where the reader needs it.
+Keep a cohesive package together. Separate concerns into files when callers gain nothing from another import path.
+
+Keep behavior with the data whose meaning it defines. Use a method when the receiver owns the decision and a package function for an independent operation. A helper earns its name when it hides a decision or dependency. Leave an obvious one-off check where the reader needs it.
 
 ## Interfaces, wrappers & method promotion
 
