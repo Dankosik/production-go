@@ -15,6 +15,7 @@ Read the repo's `GLOSSARY.md` and relevant ADRs if present so test and fixture n
 
 - Name the **seams** under test before writing tests, with a one-line note on what each seam catches and misses. If the interface shape is unclear, call the Skill tool with `go-engineering-craft`.
 - Work in **vertical slices**: write one failing test (**red**), implement the minimal code to pass (**green**), then move to the next slice. Keep refactoring separate for review.
+- Keep the input, decisive event, and expected outcome visible together. Extract distracting setup so a reader can explain a failure without tracing a chain of helpers.
 
 ## Reject these test anti-patterns
 

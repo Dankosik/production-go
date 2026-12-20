@@ -19,7 +19,13 @@ Run the project's native validation commands (for standalone modules: `gofmt -l 
 - Confirm **verified test events** (`go-testing`): every expected package, test, and subtest executed and passed with zero hidden skips.
 - For modified security, concurrency, lifetime, or persistence guards, prove test sensitivity with the `Mutation Mental Test`—and run `gremlins` or a disposable manual mutation when uncertainty remains (`go-testing`).
 
-## 4. Independent review
+## 4. Read back as the next maintainer
+
+Once green, hold behavior fixed. In the same session, read the change from a real call through each effect and failure. At the point of recovery, can the reader tell who owns the state, what already happened, and what is safe to retry?
+
+Simplify where a name, branch, or layer obscures those answers. Keep shared decisions under one owner and preserve the order of effects and cleanup. Leave sound code alone. Recheck any edits before review.
+
+## 5. Independent review
 
 Trigger independent review on request, under repo policy, or whenever modifying trust, concurrency, persistence, or irreversible public-contract seams:
 - Call the Skill tool with `go-review` in a **fresh read-only context window** (do not fork parent conversation history).
