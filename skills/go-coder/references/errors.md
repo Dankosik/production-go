@@ -4,9 +4,10 @@ Write the caller's recovery branch first to decide what the error must expose.
 
 ## Wrapping vs translation
 
-- **Wrap with `%w`** when the caller legitimately matches the underlying cause (`errors.Is`, `errors.As`, or Go 1.26+ `errors.AsType`)—for example, a caller-supplied `io.Reader` error or `context.Canceled`.
+- **Wrap with `%w`** when the caller legitimately matches the underlying cause (`errors.Is`, `errors.As`, or Go 1.26+ `errors.AsType`)—for example, a caller-supplied `io.Reader` error or `context.Canceled`. Place `%w` at the end (`"operation context: %w"`) so wrapped chains read outer-to-inner consistently.
 - **Translate with `%v` (opaque)** when wrapping an internal storage or driver error you must stay free to swap without breaking callers.
 - Use a **typed error** for structured data a caller branches on, and a **sentinel error** for a stable category. Add safe operation context once, keep private details out of errors/responses, and keep metric labels independent of error text.
+- **Return errors from fallible APIs.** Reserve `panic` for `Must*` startup helpers and impossible internal invariants; functions returning `error` (including registration APIs fed by config) record or return errors rather than panicking or calling `MustParse*`.
 
 ## Partial results & error precedence
 

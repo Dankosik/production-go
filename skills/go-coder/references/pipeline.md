@@ -10,6 +10,7 @@ When introducing or changing a public API, schema, or wire format that callers w
 
 ## 2. Build in vertical red-green slices
 
+- Before writing a new validator, outbound client, CLI harness, or telemetry helper, search sibling packages first—reuse or extract one owner instead of duplicating a mechanism that can drift.
 - Call the Skill tool with `go-testing` to agree on the **seams** under test and drive vertical **red → green** slices (one failing test, then minimal passing code).
 - Call each specialist skill matching the seams touched (`go-concurrency`, `go-http-api`, `go-postgres`, `go-security`, `go-performance`, `go-dependencies`).
 
@@ -27,7 +28,7 @@ Once green, hold behavior fixed. In the same session, start from a real caller a
 - Where must a reader combine branches or reconstruct a relationship to see one domain rule? Which edits would have to land together if that rule changed?
 - Which layer could disappear without making the caller responsible for another decision, ordering constraint or cleanup step?
 
-Revise only where the answer reveals a concrete improvement. Preserve compatibility, error precedence, partial progress, aliasing and cleanup order. Recheck any edits before review.
+Revise only where the answer reveals a concrete improvement. Preserve compatibility, error precedence, partial progress, aliasing and cleanup order. Recheck any edits before review. Self-review in the same session catches local clarity issues but systematically misses own blind spots—use Step 5 rather than treating read-back as independent review.
 
 ## 5. Independent review
 
