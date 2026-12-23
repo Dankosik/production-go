@@ -19,6 +19,8 @@ Identify the last read of every slice. Passing a slice to a goroutine or channel
 ## Cleanup ownership
 
 - Install cleanup as soon as the API transfers ownership. Some APIs [return a release function even on error](release-example.md); others return a valid handle only on success.
+- **Order `defer` for LIFO teardown.** Register `defer resource.Close()` immediately after creating the resource, and register consumers or observers (metrics callbacks, servers, workers) afterward so LIFO stops them before the resource closes.
+- **Bound detached cleanup contexts and check `Deadline()`.** Check `ok` from `ctx.Deadline()` before subtracting a reserve (without a deadline it returns zero `time.Time{}`). `context.WithoutCancel` strips both cancellation and deadline—wrap it in an explicit `context.WithTimeout` aligned with the outer shutdown budget, and tag shutdown or serve timeout errors distinctly so callers do not misclassify them as startup timeouts.
 - A caller lending an `io.Writer` owns `Close`; the layer adding buffering owns `Flush`. Document who closes a returned stream and what early exit does.
 - For work that outlives the function return, call the Skill tool with `go-concurrency`.
 

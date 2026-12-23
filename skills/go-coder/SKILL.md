@@ -45,6 +45,6 @@ Read the references for the decisions you face:
 | When deciding | Read |
 | --- | --- |
 | Methods vs functions, package layout, interfaces, wrappers, embedding, generics, exported documentation, compatibility | [references/packages.md](references/packages.md) |
-| Domain representation, zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
-| Error wrapping (`%w` vs `%v`), partial results, error precedence, resume | [references/errors.md](references/errors.md) |
-| Borrowing, copying, ownership transfer, slice aliasing, `Scanner.Bytes`, backing-array retention, cleanup | [references/lifetime.md](references/lifetime.md) |
+| Domain representation, function signatures, option structs, bool flags, zero values, fail-closed invariants, tri-state PATCH, overflow, decoding | [references/values.md](references/values.md) |
+| Error wrapping (`%w` vs `%v`), `panic`/`Must`, partial results, error precedence, resume | [references/errors.md](references/errors.md) |
+| Borrowing, copying, ownership transfer, slice aliasing, `Scanner.Bytes`, backing-array retention, `defer` and shutdown cleanup | [references/lifetime.md](references/lifetime.md) |

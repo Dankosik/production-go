@@ -23,7 +23,7 @@ Open only the branch you are deciding:
 
 | When deciding | Read |
 | --- | --- |
-| Goroutine shutdown, slot release, `WaitGroup`/`errgroup`, uninterruptible I/O, panic isolation | [references/execution.md](references/execution.md) |
+| Goroutine shutdown, slot release, `WaitGroup`/`errgroup`, uninterruptible I/O, `context.AfterFunc`, package singletons, panic isolation | [references/execution.md](references/execution.md) |
 | `select` tie-breaking, generation tokens/ABA, barriers, `synctest`, Go 1.23–1.27 timers | [references/admission.md](references/admission.md) |
 
 ## Done when
